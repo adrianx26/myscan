@@ -1,0 +1,3 @@
+Analyzing app...
+
+   info • Don't invoke 'print' in production code • lib/core/services/storage_service.dart:40:13 • avoid_print
