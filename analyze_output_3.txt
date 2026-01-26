@@ -1,0 +1,4 @@
+Analyzing app...
+
+   info • 'Share' is deprecated and shouldn't be used. Use SharePlus instead • lib/core/services/export_service.dart:128:13 • deprecated_member_use
+   info • 'shareXFiles' is deprecated and shouldn't be used. Use SharePlus.instance.share() instead • lib/core/services/export_service.dart:128:19 • deprecated_member_use
