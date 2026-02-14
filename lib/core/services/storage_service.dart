@@ -28,19 +28,23 @@ class StorageService {
     final List<ScanResult> results = [];
 
     if (await dir.exists()) {
-      final List<FileSystemEntity> files = dir.listSync();
-      for (final file in files) {
-        if (file.path.endsWith('.json') && file.path.contains('scan_')) {
-          try {
-            final File jsonFile = File(file.path);
-            final String content = await jsonFile.readAsString();
-            final Map<String, dynamic> jsonMap = jsonDecode(content);
-            results.add(ScanResult.fromJson(jsonMap));
-          } catch (e) {
-            // Ignore corrupted files
-          }
+      final List<FileSystemEntity> files = await dir.list().toList();
+
+      final scanResultFutures = files
+          .where((file) => file.path.endsWith('.json') && file.path.contains('scan_'))
+          .map((file) async {
+        try {
+          final File jsonFile = File(file.path);
+          final String content = await jsonFile.readAsString();
+          final Map<String, dynamic> jsonMap = jsonDecode(content);
+          return ScanResult.fromJson(jsonMap);
+        } catch (e) {
+          return null;
         }
-      }
+      }).toList();
+
+      final loadedResults = await Future.wait(scanResultFutures);
+      results.addAll(loadedResults.whereType<ScanResult>());
     }
     // Sort by timestamp descending
     results.sort((a, b) => b.timestamp.compareTo(a.timestamp));
